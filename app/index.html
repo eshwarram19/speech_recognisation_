@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Speech Emotion Recognition — Detect Emotions from Voice</title>
+    <meta name="description" content="Analyze human emotions from voice using deep learning and Wav2Vec2. Record or upload audio to detect emotions like happy, sad, angry, calm, fearful, and neutral.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <div class="nav-logo">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <circle cx="14" cy="14" r="13" stroke="url(#navGrad)" stroke-width="2"/>
+                        <path d="M9 14C9 14 11 10 14 10C17 10 19 14 19 14C19 14 17 18 14 18C11 18 9 14 9 14Z" fill="url(#navGrad)"/>
+                        <defs><linearGradient id="navGrad" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+                    </svg>
+                </div>
+                <span class="nav-title">SpeechAI</span>
+            </div>
+            <div class="nav-links">
+                <a href="#hero" class="nav-link">Home</a>
+                <a href="#audio-input" class="nav-link">Demo</a>
+                <a href="#visualizations" class="nav-link">Insights</a>
+                <a href="#how-it-works" class="nav-link">How it Works</a>
+                <a href="#tech-stack" class="nav-link">Tech Stack</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-bg">
+            <div class="hero-orb hero-orb-1"></div>
+            <div class="hero-orb hero-orb-2"></div>
+            <div class="hero-orb hero-orb-3"></div>
+            <canvas id="waveformBg" class="hero-waveform-canvas"></canvas>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                <span>Powered by Deep Learning</span>
+            </div>
+            <h1 class="hero-title">
+                <span class="gradient-text">AI Speech Emotion</span>
+                <br>Recognition
+            </h1>
+            <p class="hero-subtitle">
+                Detect human emotions from voice using deep learning and Wav2Vec2. 
+                Upload or record audio to analyze emotional expression in real-time.
+            </p>
+            <div class="hero-actions">
+                <a href="#audio-input" class="btn btn-primary" id="ctaButton">
+                    <span>Try Live Demo</span>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 10H15M15 10L10 5M15 10L10 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                <a href="#how-it-works" class="btn btn-secondary">
+                    <span>Learn More</span>
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-value">6</span>
+                    <span class="stat-label">Emotion Classes</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-value">91.8%</span>
+                    <span class="stat-label">Accuracy</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-value">Wav2Vec2</span>
+                    <span class="stat-label">Base Model</span>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- Audio Input Section -->
+    <section class="section" id="audio-input">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Interactive Demo</span>
+                <h2 class="section-title">Analyze Your Voice</h2>
+                <p class="section-desc">Record a 6-second audio clip or upload a .wav file to detect the emotion in your voice.</p>
+            </div>
+            <div class="input-grid">
+                <!-- Live Recording Card -->
+                <div class="glass-card input-card" id="recordCard">
+                    <div class="card-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <rect x="11" y="4" width="10" height="18" rx="5" stroke="url(#micGrad)" stroke-width="2"/>
+                            <path d="M7 16C7 20.97 11.03 25 16 25C20.97 25 25 20.97 25 16" stroke="url(#micGrad)" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="16" y1="25" x2="16" y2="29" stroke="url(#micGrad)" stroke-width="2" stroke-linecap="round"/>
+                            <defs><linearGradient id="micGrad" x1="7" y1="4" x2="25" y2="29"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Live Recording</h3>
+                    <p class="card-desc">Speak into your microphone for 6 seconds</p>
+                    
+                    <div class="recorder-area">
+                        <div class="record-visual" id="recordVisual">
+                            <div class="record-ring ring-1"></div>
+                            <div class="record-ring ring-2"></div>
+                            <div class="record-ring ring-3"></div>
+                            <div class="record-center" id="recordCenter">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" id="micIcon">
+                                    <rect x="8" y="2" width="8" height="14" rx="4" fill="white"/>
+                                    <path d="M5 12C5 15.87 8.13 19 12 19C15.87 19 19 15.87 19 12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                                    <line x1="12" y1="19" x2="12" y2="22" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="countdown-display" id="countdownDisplay">
+                            <span class="countdown-number" id="countdownNumber">6</span>
+                            <span class="countdown-label">seconds</span>
+                        </div>
+                        <div class="record-status" id="recordStatus">Ready to record</div>
+                    </div>
+
+                    <div class="record-actions">
+                        <button class="btn btn-record" id="recordBtn">
+                            <span class="btn-record-dot"></span>
+                            <span>Start Recording</span>
+                        </button>
+                        <button class="btn btn-ghost" id="reRecordBtn" style="display:none">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8C2 4.69 4.69 2 8 2C10.22 2 12.16 3.21 13.2 5M14 8C14 11.31 11.31 14 8 14C5.78 14 3.84 12.79 2.8 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 2V5H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14V11H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span>Re-record</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- File Upload Card -->
+                <div class="glass-card input-card" id="uploadCard">
+                    <div class="card-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <path d="M8 20V24C8 25.1 8.9 26 10 26H22C23.1 26 24 25.1 24 24V20" stroke="url(#upGrad)" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M16 6V20M16 6L11 11M16 6L21 11" stroke="url(#upGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <defs><linearGradient id="upGrad" x1="8" y1="6" x2="24" y2="26"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Upload Audio</h3>
+                    <p class="card-desc">Drag and drop or select a .wav file</p>
+
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-zone" id="dropZone">
+                            <div class="upload-icon-wrap">
+                                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                                    <circle cx="20" cy="20" r="19" stroke="rgba(167,139,250,0.3)" stroke-width="1" stroke-dasharray="4 4"/>
+                                    <path d="M20 12V28M20 12L14 18M20 12L26 18" stroke="rgba(167,139,250,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <p class="upload-text">Drop your audio file here</p>
+                            <p class="upload-hint">or click to browse · .wav only</p>
+                            <input type="file" id="fileInput" accept=".wav" hidden>
+                        </div>
+                        <div class="file-info" id="fileInfo" style="display:none">
+                            <div class="file-icon">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 3C4 1.9 4.9 1 6 1H11L16 6V17C16 18.1 15.1 19 14 19H6C4.9 19 4 18.1 4 17V3Z" stroke="currentColor" stroke-width="1.5"/><path d="M11 1V6H16" stroke="currentColor" stroke-width="1.5"/></svg>
+                            </div>
+                            <div class="file-details">
+                                <span class="file-name" id="fileName"></span>
+                                <span class="file-size" id="fileSize"></span>
+                            </div>
+                            <button class="file-remove" id="removeFile" title="Remove file">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-analyze" id="analyzeUploadBtn" disabled>
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 1V17M1 9H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        <span>Analyze Audio</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Waveform Visualization -->
+    <section class="section section-compact" id="waveform-section" style="display:none">
+        <div class="container">
+            <div class="glass-card waveform-card">
+                <div class="waveform-header">
+                    <h3>Audio Waveform</h3>
+                    <div class="waveform-controls">
+                        <button class="btn-icon" id="playBtn" title="Play audio">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 2L16 9L4 16V2Z" fill="currentColor"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <canvas id="waveformCanvas" class="waveform-canvas"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emotion Result Section -->
+    <section class="section section-compact" id="result-section" style="display:none">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">AI Analysis</span>
+                <h2 class="section-title">Prediction Result</h2>
+            </div>
+            <div class="result-grid">
+                <!-- Predicted Emotion -->
+                <div class="glass-card result-card emotion-result-card">
+                    <div class="result-label">Predicted Emotion</div>
+                    <div class="emotion-display" id="emotionDisplay">
+                        <span class="emotion-emoji" id="emotionEmoji">😄</span>
+                        <span class="emotion-text gradient-text" id="emotionText">Happy</span>
+                    </div>
+                    <div class="confidence-display">
+                        <span class="confidence-label">Confidence</span>
+                        <span class="confidence-value" id="confidenceValue">61%</span>
+                    </div>
+                </div>
+
+                <!-- Probability Scores -->
+                <div class="glass-card result-card probability-card">
+                    <div class="prob-header">
+                        <h3>Emotion Probabilities</h3>
+                    </div>
+                    <div class="probability-bars" id="probabilityBars">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Model Visualizations -->
+    <section class="section" id="visualizations">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">AI Insights</span>
+                <h2 class="section-title">Model Visualizations</h2>
+                <p class="section-desc">Explore how our AI model interprets and classifies emotional patterns in speech.</p>
+            </div>
+            <div class="viz-grid">
+                <div class="glass-card viz-card">
+                    <div class="viz-badge">Classification</div>
+                    <h4 class="viz-title">Confusion Matrix</h4>
+                    <div class="viz-placeholder" id="confusionMatrix">
+                        <canvas id="confusionCanvas"></canvas>
+                    </div>
+                    <p class="viz-desc">Shows the accuracy of predictions across all emotion classes.</p>
+                </div>
+                <div class="glass-card viz-card">
+                    <div class="viz-badge">Dimensionality</div>
+                    <h4 class="viz-title">t-SNE Visualization</h4>
+                    <div class="viz-placeholder" id="tsnePlot">
+                        <canvas id="tsneCanvas"></canvas>
+                    </div>
+                    <p class="viz-desc">2D representation of high-dimensional speech features using t-SNE.</p>
+                </div>
+                <div class="glass-card viz-card">
+                    <div class="viz-badge">Reduction</div>
+                    <h4 class="viz-title">PCA Visualization</h4>
+                    <div class="viz-placeholder" id="pcaPlot">
+                        <canvas id="pcaCanvas"></canvas>
+                    </div>
+                    <p class="viz-desc">Principal Component Analysis showing feature separation between emotions.</p>
+                </div>
+                <div class="glass-card viz-card">
+                    <div class="viz-badge">Clustering</div>
+                    <h4 class="viz-title">Cluster Analysis</h4>
+                    <div class="viz-placeholder" id="clusterPlot">
+                        <canvas id="clusterCanvas"></canvas>
+                    </div>
+                    <p class="viz-desc">How emotion samples naturally cluster in feature space.</p>
+                </div>
+                <div class="glass-card viz-card">
+                    <div class="viz-badge">Training</div>
+                    <h4 class="viz-title">Training Curves</h4>
+                    <div class="viz-placeholder" id="trainingCurves">
+                        <canvas id="trainingCanvas"></canvas>
+                    </div>
+                    <p class="viz-desc">Loss and accuracy progression during fine-tuning of the classification head.</p>
+                </div>
+                <div class="glass-card viz-card">
+                    <div class="viz-badge">Per-Class</div>
+                    <h4 class="viz-title">Per-Class Performance</h4>
+                    <div class="viz-placeholder" id="perClassMetrics">
+                        <canvas id="perClassCanvas"></canvas>
+                    </div>
+                    <p class="viz-desc">Precision, recall, and F1 score breakdown for each emotion class.</p>
+                </div>
+                <div class="glass-card viz-card">
+                    <div class="viz-badge">Dataset</div>
+                    <h4 class="viz-title">Dataset Distribution</h4>
+                    <div class="viz-placeholder" id="datasetDist">
+                        <canvas id="datasetCanvas"></canvas>
+                    </div>
+                    <p class="viz-desc">Sample distribution across emotion classes in the RAVDESS dataset.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Metrics -->
+    <section class="section" id="metrics">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Performance</span>
+                <h2 class="section-title">Model Metrics</h2>
+                <p class="section-desc">Key evaluation metrics demonstrating our model's classification performance.</p>
+            </div>
+            <div class="metrics-grid">
+                <div class="glass-card metric-card">
+                    <div class="metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2C17.52 2 22 6.48 22 12Z" stroke="url(#m1)" stroke-width="2"/><path d="M8 12L11 15L16 9" stroke="url(#m1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="m1" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                    </div>
+                    <div class="metric-value" data-target="91.8">0</div>
+                    <div class="metric-unit">%</div>
+                    <div class="metric-label">Accuracy</div>
+                    <div class="metric-bar"><div class="metric-bar-fill" style="--fill: 91.8%"></div></div>
+                </div>
+                <div class="glass-card metric-card">
+                    <div class="metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="url(#m2)" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="url(#m2)" stroke-width="2"/><defs><linearGradient id="m2" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                    </div>
+                    <div class="metric-value" data-target="90.5">0</div>
+                    <div class="metric-unit">%</div>
+                    <div class="metric-label">Precision</div>
+                    <div class="metric-bar"><div class="metric-bar-fill" style="--fill: 90.5%"></div></div>
+                </div>
+                <div class="glass-card metric-card">
+                    <div class="metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 12L9 18L21 6" stroke="url(#m3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="m3" x1="3" y1="6" x2="21" y2="18"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                    </div>
+                    <div class="metric-value" data-target="89.7">0</div>
+                    <div class="metric-unit">%</div>
+                    <div class="metric-label">Recall</div>
+                    <div class="metric-bar"><div class="metric-bar-fill" style="--fill: 89.7%"></div></div>
+                </div>
+                <div class="glass-card metric-card">
+                    <div class="metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="url(#m4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="m4" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                    </div>
+                    <div class="metric-value" data-target="0.91">0</div>
+                    <div class="metric-unit"></div>
+                    <div class="metric-label">F1 Score</div>
+                    <div class="metric-bar"><div class="metric-bar-fill" style="--fill: 91%"></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Pipeline</span>
+                <h2 class="section-title">How It Works</h2>
+                <p class="section-desc">Our emotion recognition pipeline processes speech through multiple stages of analysis.</p>
+            </div>
+            <div class="pipeline">
+                <div class="pipeline-step">
+                    <div class="step-number">01</div>
+                    <div class="step-icon">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="8" y="3" width="12" height="18" rx="6" stroke="currentColor" stroke-width="2"/><path d="M6 15C6 19.42 9.58 23 14 23C18.42 23 22 19.42 22 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="14" y1="23" x2="14" y2="26" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </div>
+                    <h4>Audio Input</h4>
+                    <p>Record or upload speech audio</p>
+                </div>
+                <div class="pipeline-connector">
+                    <svg width="40" height="12" viewBox="0 0 40 12"><path d="M0 6H36M36 6L30 1M36 6L30 11" stroke="rgba(167,139,250,0.4)" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number">02</div>
+                    <div class="step-icon">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M4 14H7L10 6L14 22L18 10L21 14H24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <h4>Preprocessing</h4>
+                    <p>Normalize and clean audio signal</p>
+                </div>
+                <div class="pipeline-connector">
+                    <svg width="40" height="12" viewBox="0 0 40 12"><path d="M0 6H36M36 6L30 1M36 6L30 11" stroke="rgba(167,139,250,0.4)" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number">03</div>
+                    <div class="step-icon">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="3" y="8" width="8" height="12" rx="2" stroke="currentColor" stroke-width="2"/><rect x="17" y="4" width="8" height="20" rx="2" stroke="currentColor" stroke-width="2"/><path d="M11 14H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </div>
+                    <h4>Feature Extraction</h4>
+                    <p>Wav2Vec2 embeddings</p>
+                </div>
+                <div class="pipeline-connector">
+                    <svg width="40" height="12" viewBox="0 0 40 12"><path d="M0 6H36M36 6L30 1M36 6L30 11" stroke="rgba(167,139,250,0.4)" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number">04</div>
+                    <div class="step-icon">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="8" r="3" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="20" r="3" stroke="currentColor" stroke-width="2"/><path d="M10 10L13 18M18 10L15 18" stroke="currentColor" stroke-width="1.5"/></svg>
+                    </div>
+                    <h4>Neural Network</h4>
+                    <p>Deep learning classifier</p>
+                </div>
+                <div class="pipeline-connector">
+                    <svg width="40" height="12" viewBox="0 0 40 12"><path d="M0 6H36M36 6L30 1M36 6L30 11" stroke="rgba(167,139,250,0.4)" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number">05</div>
+                    <div class="step-icon">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="2"/><path d="M10 15L13 18L18 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <h4>Prediction</h4>
+                    <p>Emotion classification output</p>
+                </div>
+                <div class="pipeline-connector">
+                    <svg width="40" height="12" viewBox="0 0 40 12"><path d="M0 6H36M36 6L30 1M36 6L30 11" stroke="rgba(167,139,250,0.4)" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number">06</div>
+                    <div class="step-icon">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="3" y="3" width="22" height="18" rx="3" stroke="currentColor" stroke-width="2"/><path d="M7 15V17M11 12V17M15 10V17M19 8V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </div>
+                    <h4>Visualization</h4>
+                    <p>Results and analytics dashboard</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="section" id="tech-stack">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Built With</span>
+                <h2 class="section-title">Technology Stack</h2>
+                <p class="section-desc">Powered by cutting-edge technologies in machine learning and web development.</p>
+            </div>
+            <div class="tech-grid">
+                <div class="glass-card tech-card">
+                    <div class="tech-icon-wrap"><span class="tech-emoji">⚛️</span></div>
+                    <h4>Frontend</h4>
+                    <p>HTML / CSS / JavaScript</p>
+                </div>
+                <div class="glass-card tech-card">
+                    <div class="tech-icon-wrap"><span class="tech-emoji">🐍</span></div>
+                    <h4>Backend</h4>
+                    <p>Python / Flask</p>
+                </div>
+                <div class="glass-card tech-card">
+                    <div class="tech-icon-wrap"><span class="tech-emoji">🔥</span></div>
+                    <h4>Deep Learning</h4>
+                    <p>PyTorch</p>
+                </div>
+                <div class="glass-card tech-card">
+                    <div class="tech-icon-wrap"><span class="tech-emoji">🤖</span></div>
+                    <h4>Model</h4>
+                    <p>Wav2Vec2</p>
+                </div>
+                <div class="glass-card tech-card">
+                    <div class="tech-icon-wrap"><span class="tech-emoji">🎵</span></div>
+                    <h4>Audio Processing</h4>
+                    <p>Librosa</p>
+                </div>
+                <div class="glass-card tech-card">
+                    <div class="tech-icon-wrap"><span class="tech-emoji">📊</span></div>
+                    <h4>Visualization</h4>
+                    <p>Matplotlib / Seaborn</p>
+                </div>
+                <div class="glass-card tech-card">
+                    <div class="tech-icon-wrap"><span class="tech-emoji">🧮</span></div>
+                    <h4>Scientific</h4>
+                    <p>NumPy / Scikit-learn</p>
+                </div>
+                <div class="glass-card tech-card">
+                    <div class="tech-icon-wrap"><span class="tech-emoji">🗃️</span></div>
+                    <h4>Dataset</h4>
+                    <p>RAVDESS / SAVEE</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                            <circle cx="14" cy="14" r="13" stroke="url(#fGrad)" stroke-width="2"/>
+                            <path d="M9 14C9 14 11 10 14 10C17 10 19 14 19 14C19 14 17 18 14 18C11 18 9 14 9 14Z" fill="url(#fGrad)"/>
+                            <defs><linearGradient id="fGrad" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+                        </svg>
+                        <span>AI Speech Emotion Recognition</span>
+                    </div>
+                    <p class="footer-desc">Deep learning based system for detecting emotions from speech signals using Wav2Vec2 and neural network classifiers.</p>
+                </div>
+                <div class="footer-links-group">
+                    <h5>Quick Links</h5>
+                    <a href="#hero">Home</a>
+                    <a href="#audio-input">Demo</a>
+                    <a href="#visualizations">Insights</a>
+                    <a href="#how-it-works">Pipeline</a>
+                </div>
+                <div class="footer-links-group">
+                    <h5>Resources</h5>
+                    <a href="#tech-stack">Tech Stack</a>
+                    <a href="#metrics">Metrics</a>
+                    <a href="#">Documentation</a>
+                    <a href="#">Research Paper</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 AI Speech Emotion Recognition System. Built with ❤️ for Final Year Project.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

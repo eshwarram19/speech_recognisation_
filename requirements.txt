@@ -1,0 +1,14 @@
+# Speech Emotion Recognition — Python Dependencies
+# Install:  pip install -r requirements.txt
+
+flask>=2.3.0
+flask-cors>=4.0.0
+torch>=2.0.0
+torchaudio>=2.0.0
+transformers>=4.30.0
+librosa>=0.10.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+hdbscan>=0.8.30
